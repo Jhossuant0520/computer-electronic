@@ -22,4 +22,6 @@ public interface repositoryUsuario extends JpaRepository<modelUsuario, Integer> 
     Optional<modelUsuario> findByTokenVerificacion(String tokenVerificacion);
 
     long countByRol_IdRol(Integer idRol);
+
+    long countByRol_NombreRol(String nombreRol);
 }

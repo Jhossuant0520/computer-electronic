@@ -189,6 +189,9 @@ class AuthEndpointRateLimitTest {
         modelUsuario creado = usuarioRepo.findByNombreUsuario("reg_ok_6e").orElseThrow();
         assertThat(creado.getRol().getNombreRol()).isEqualTo("USUARIO");
         assertThat(creado.getRol().getIdRol()).isEqualTo(2);
+        // R5.4 fail-closed: sin SMTP real en test la cuenta permanece pendiente
+        assertThat(creado.isEmailVerificado()).isFalse();
+        assertThat(creado.getTokenVerificacion()).isNotBlank();
     }
 
     @Test

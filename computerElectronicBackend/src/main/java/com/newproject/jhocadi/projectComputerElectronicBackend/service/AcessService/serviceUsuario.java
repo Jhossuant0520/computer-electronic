@@ -1,10 +1,14 @@
 package com.newproject.jhocadi.projectComputerElectronicBackend.service.AcessService;
 
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.lang.NonNull;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.newproject.jhocadi.projectComputerElectronicBackend.dtos.AccesDtos.CambiarPasswordDTO;
@@ -26,11 +30,20 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class serviceUsuario {
 
+    private static final Logger logger = LoggerFactory.getLogger(serviceUsuario.class);
+
     private final repositoryUsuario usuarioRepo;
     private final repositoryRolUsuario rolRepo;
     private final BCryptPasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final FotoPerfilService fotoPerfilService;
+
+    /**
+     * Solo para desarrollo controlado. Default {@code false} (fail-closed):
+     * un fallo SMTP no verifica la cuenta.
+     */
+    @Value("${app.auth.email.fail-open:false}")
+    private boolean emailFailOpen;
 
     public void actualizarUltimoLogin(modelUsuario usuario) {
         if (usuario != null) {
@@ -144,6 +157,7 @@ public class serviceUsuario {
         return Optional.empty(); // credenciales inválidas
     }
 
+    @Transactional
     public modelUsuario registrarUsuario(RegistroRequestDTO dto) {
         if (usuarioRepo.findByNombreUsuario(dto.getNombreUsuario()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El nombre de usuario ya está en uso");
@@ -169,18 +183,58 @@ public class serviceUsuario {
                 .build();
 
         modelUsuario usuarioGuardado = usuarioRepo.save(
-    Objects.requireNonNull(usuario, "Usuario no puede ser null")
-);
+            Objects.requireNonNull(usuario, "Usuario no puede ser null")
+        );
+
         boolean correoEnviado = emailService.enviarEmailVerificacion(dto.getEmail(), token);
 
         if (!correoEnviado) {
-            usuarioGuardado.setEmailVerificado(true);
-            usuarioGuardado.setTokenVerificacion(null);
-            usuarioGuardado.setTokenVerificacionExpiracion(null);
-            usuarioGuardado = usuarioRepo.save(usuarioGuardado);
+            logger.error(
+                "event=registration_email_failed userId={} emailFailOpen={} action=keep_pending_verification",
+                usuarioGuardado.getIdUsuario(),
+                emailFailOpen);
+
+            if (emailFailOpen) {
+                // Solo desarrollo controlado explícito. No usar en TEST/prod.
+                logger.warn(
+                    "event=registration_email_fail_open userId={} action=mark_verified_without_email",
+                    usuarioGuardado.getIdUsuario());
+                usuarioGuardado.setEmailVerificado(true);
+                usuarioGuardado.setTokenVerificacion(null);
+                usuarioGuardado.setTokenVerificacionExpiracion(null);
+                usuarioGuardado = usuarioRepo.save(usuarioGuardado);
+            }
+            // fail-closed (default): cuenta pendiente, token vigente → puede usar reenviar-verificacion
         }
 
         return usuarioGuardado;
+    }
+
+    /**
+     * Regenera token de verificación (invalida el anterior) e intenta reenviar el correo.
+     * No revela al caller si el correo existe; el controlador aplica anti-enumeración.
+     *
+     * @return {@code true} si el SMTP aceptó el envío; {@code false} si no había que enviar
+     *         (ya verificado / no encontrado) o falló el transporte.
+     */
+    @Transactional
+    public boolean regenerarYReenviarVerificacion(modelUsuario usuario) {
+        if (usuario == null || usuario.isEmailVerificado()) {
+            return false;
+        }
+
+        String nuevoToken = UUID.randomUUID().toString();
+        usuario.setTokenVerificacion(nuevoToken);
+        usuario.setTokenVerificacionExpiracion(LocalDateTime.now().plusHours(24));
+        usuarioRepo.save(usuario);
+
+        boolean enviado = emailService.enviarEmailVerificacion(usuario.getEmail(), nuevoToken);
+        if (!enviado) {
+            logger.error(
+                "event=resend_verification_email_failed userId={} action=token_rotated_pending",
+                usuario.getIdUsuario());
+        }
+        return enviado;
     }
 
     public modelUsuario obtenerPorNombreUsuario(String nombreUsuario) {
