@@ -5,11 +5,30 @@
 # Para producción use SPRING_PROFILES_ACTIVE=prod y variables de entorno
 # (JWT_SECRET, DB_URL, DB_USERNAME, DB_PASSWORD). No use este archivo en prod.
 
-# spring.datasource.url=jdbc:mysql://localhost:3306/solarfishdb
+# Desarrollo PC1 — Computer & Electronic:
+# spring.datasource.url=jdbc:mysql://localhost:3306/computer_electronic
 # spring.datasource.username=root
 # spring.datasource.password=
+#
+# Histórica (no usar en PC1 tras R5; conservar hasta validar):
+# spring.datasource.url=jdbc:mysql://localhost:3306/solarfishdb
 
+# SMTP corporativo CE (obligatorio para enviar verificación).
+# Definir la cuenta oficial de Computer & Electronic — no cuentas SOLVIX.
+# Alternativa: exportar MAIL_USERNAME / MAIL_PASSWORD en el entorno.
 spring.mail.username=
 spring.mail.password=
+
+# R5.1+ — smoke / desarrollo seguro del esquema
+# spring.jpa.hibernate.ddl-auto=none
+# spring.sql.init.mode=never
+
+# Solo desarrollo controlado (opcional). Default global: false.
+# app.auth.email.fail-open=false
+
+# Bootstrap primer ADMIN (R5.5): NO poner password aquí.
+# Usar variables de entorno temporales al ejecutar perfil bootstrap:
+#   BOOTSTRAP_ADMIN_USERNAME / BOOTSTRAP_ADMIN_EMAIL / BOOTSTRAP_ADMIN_PASSWORD
+#   BOOTSTRAP_ADMIN_EMAIL_OWNED=yes
 
 # app.security.jwt.secret=

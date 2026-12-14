@@ -8,41 +8,50 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
 public class EmailService {
 
     private static final Logger logger = LoggerFactory.getLogger(EmailService.class);
+    private static final String VERIFICACION_PATH = "/verificar-email/";
 
     private final JavaMailSender mailSender;
 
     @Value("${spring.mail.username:}")
     private String remitente;
 
+    @Value("${app.frontend.base-url:http://localhost:4200}")
+    private String frontendBaseUrl;
+
     @Value("${app.company.name:Computer & Electronic}")
     private String companyName;
 
+    /**
+     * Envía el correo de verificación. Nunca registra el token en logs.
+     *
+     * @return {@code true} si el SMTP aceptó el mensaje; {@code false} si faltan
+     *         datos, no hay remitente o falla el transporte.
+     */
     public boolean enviarEmailVerificacion(String destinatario, String token) {
-        if (destinatario == null || destinatario.isBlank() || token == null || token.isBlank()) {
-            logger.warn("No se pudo enviar el correo de verificación porque faltan datos del destinatario o el token.");
+        if (!StringUtils.hasText(destinatario) || !StringUtils.hasText(token)) {
+            logger.warn("event=email_verification_skip reason=missing_recipient_or_token");
             return false;
         }
 
-        if (remitente == null || remitente.isBlank() || mailSender == null) {
-            logger.warn("SMTP no configurado. Se omite el envío del correo de verificación en este entorno.");
+        if (!StringUtils.hasText(remitente) || mailSender == null) {
+            logger.warn("event=email_verification_skip reason=smtp_not_configured");
             return false;
         }
 
-        String enlace = "http://localhost:4200/verificar-email/" + token;
-        String marca = (companyName == null || companyName.isBlank())
-            ? "Computer & Electronic"
-            : companyName.trim();
+        String enlace = construirUrlVerificacion(token);
+        String marca = StringUtils.hasText(companyName) ? companyName.trim() : "Computer & Electronic";
 
         try {
             SimpleMailMessage mensaje = new SimpleMailMessage();
-            mensaje.setFrom(remitente);
-            mensaje.setTo(destinatario);
+            mensaje.setFrom(remitente.trim());
+            mensaje.setTo(destinatario.trim());
             mensaje.setSubject("Verifica tu cuenta en " + marca);
             mensaje.setText(
                     "¡Hola!\n\n" +
@@ -53,10 +62,35 @@ public class EmailService {
             );
 
             mailSender.send(mensaje);
+            logger.info("event=email_verification_sent recipient={}", destinatario.trim());
             return true;
         } catch (MailException e) {
-            logger.error("No se pudo enviar el correo de verificación a {}. El registro continuará en modo desarrollo.", destinatario, e);
+            logger.error(
+                "event=email_verification_failed recipient={} reason={}",
+                destinatario.trim(),
+                e.getClass().getSimpleName(),
+                e);
             return false;
         }
+    }
+
+    /**
+     * Construye la URL pública de verificación a partir de {@code app.frontend.base-url}.
+     * No registra el token.
+     */
+    public String construirUrlVerificacion(String token) {
+        String base = normalizarBaseUrl(frontendBaseUrl);
+        return base + VERIFICACION_PATH + token;
+    }
+
+    static String normalizarBaseUrl(String raw) {
+        if (!StringUtils.hasText(raw)) {
+            return "http://localhost:4200";
+        }
+        String base = raw.trim();
+        while (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base;
     }
 }

@@ -3,6 +3,8 @@ package com.newproject.jhocadi.projectComputerElectronicBackend.controller.Acces
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,22 +15,22 @@ import com.newproject.jhocadi.projectComputerElectronicBackend.repository.AccesR
 import com.newproject.jhocadi.projectComputerElectronicBackend.security.AuthRateLimiter;
 import com.newproject.jhocadi.projectComputerElectronicBackend.security.ClientIpResolver;
 import com.newproject.jhocadi.projectComputerElectronicBackend.security.JwtUtil;
-import com.newproject.jhocadi.projectComputerElectronicBackend.service.AcessService.EmailService;
 import com.newproject.jhocadi.projectComputerElectronicBackend.service.AcessService.serviceUsuario;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class controllerUsuarioLogin {
 
+    private static final Logger logger = LoggerFactory.getLogger(controllerUsuarioLogin.class);
+    private static final String MENSAJE_REENVIO_GENERICO = "Si el email existe, recibirás un nuevo enlace.";
+
     private final serviceUsuario service;
     private final repositoryUsuario usuarioRepo;
-    private final EmailService emailService;
     private final JwtUtil jwtUtil;
     private final AuthRateLimiter authRateLimiter;
     private final ClientIpResolver clientIpResolver;
@@ -113,31 +115,34 @@ public class controllerUsuarioLogin {
         // Límite por IP antes de lookup/envío; no depende del email (manipulable).
         authRateLimiter.checkReenviarVerificacion(clientIpResolver.resolve(httpRequest));
 
-        String mensajeGenerico = "Si el email existe, recibirás un nuevo enlace.";
         String email = body != null ? body.get("email") : null;
 
         if (email == null || email.isBlank()) {
-            return ResponseEntity.ok().body(Map.of("mensaje", mensajeGenerico));
+            return ResponseEntity.ok().body(Map.of("mensaje", MENSAJE_REENVIO_GENERICO));
         }
 
         Optional<modelUsuario> optUsuario = usuarioRepo.findByEmail(email);
 
         if (optUsuario.isEmpty()) {
-            return ResponseEntity.ok().body(Map.of("mensaje", mensajeGenerico));
+            return ResponseEntity.ok().body(Map.of("mensaje", MENSAJE_REENVIO_GENERICO));
         }
 
         modelUsuario usr = optUsuario.get();
 
         if (usr.isEmailVerificado()) {
-            return ResponseEntity.ok().body(Map.of("mensaje", mensajeGenerico));
+            return ResponseEntity.ok().body(Map.of("mensaje", MENSAJE_REENVIO_GENERICO));
         }
 
-        String nuevoToken = UUID.randomUUID().toString();
-        usr.setTokenVerificacion(nuevoToken);
-        usr.setTokenVerificacionExpiracion(LocalDateTime.now().plusHours(24));
-        usuarioRepo.save(usr);
-        emailService.enviarEmailVerificacion(usr.getEmail(), nuevoToken);
+        String tokenAnterior = usr.getTokenVerificacion();
+        boolean enviado = service.regenerarYReenviarVerificacion(usr);
+        if (!enviado) {
+            // Anti-enumeración: misma respuesta al cliente; detalle solo en logs del servicio.
+            logger.warn(
+                "event=resend_verification_smtp_failed userId={} hadPreviousToken={}",
+                usr.getIdUsuario(),
+                tokenAnterior != null && !tokenAnterior.isBlank());
+        }
 
-        return ResponseEntity.ok().body(Map.of("mensaje", mensajeGenerico));
+        return ResponseEntity.ok().body(Map.of("mensaje", MENSAJE_REENVIO_GENERICO));
     }
 }
