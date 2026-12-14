@@ -5,25 +5,71 @@ node_modules/
 dist/
 .angular/
 npm-debug.log
+yarn-error.log
 
 # =========================
-# BACKEND (Spring Boot / Java)
+# BACKEND / DESKTOP (Java / Maven)
 # =========================
 target/
 *.class
+*.jar
+!**/src/**/resources/**/*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# =========================
+# LOGS Y RESIDUOS DE BUILD/PRUEBA
+# =========================
 *.log
+**/logs/
+*-out.txt
+*-focused.log
+accion-*.txt
+hardening-*.txt
+build-*-out.txt
+consulta-*-out.txt
+ng-*-test*.txt
+wa-*.txt
+fase*.log
+mvn-*.log
+
+# =========================
+# BACKUPS Y TEMPORALES
+# =========================
+backups/
+**/backups/
+*.bak
+*.backup
+*.old
+*.tmp
+*.orig
+*.swp
+*~
+
+# =========================
+# RUNTIME DESKTOP
+# =========================
+**/runtime/
 
 # =========================
 # IDEs / Editores
 # =========================
 .vscode/
 .idea/
+*.iml
+.settings/
+.classpath
+.project
+*.sublime-workspace
 
 # =========================
 # SISTEMA OPERATIVO
 # =========================
 .DS_Store
 Thumbs.db
+Desktop.ini
 
 # =========================
 # VARIABLES DE ENTORNO / SECRETOS LOCALES
