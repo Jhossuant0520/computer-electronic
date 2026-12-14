@@ -1,0 +1,17 @@
+target/
+logs/
+runtime/
+*.class
+*.log
+*.tmp
+*.bak
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+application-local.properties
+.env
+.env.*
+!.env.example
