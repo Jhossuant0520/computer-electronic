@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
 
@@ -12,10 +16,22 @@ type Estado = 'cargando' | 'exito' | 'error' | 'sin-token';
   styleUrl: './verificar-email.scss'
 })
 export class VerificarEmail implements OnInit {
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
 
   estado: Estado = 'cargando';
   mensaje = '';
   errorExpirado = false;
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
+  }
 
   constructor(
     private route: ActivatedRoute,

@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { InstallationBrandingService } from '../../core/config/installation-branding.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CuentaService } from '../../core/services/cuenta.service';
 import { DASHBOARD_ANALISIS_NAV } from '../../features/panelAdmin/dashboard/analisis/analisis-nav';
@@ -17,6 +18,7 @@ import { AdminTopbarComponent } from './admin-topbar';
   styleUrl: './admin-layout.scss'
 })
 export class AdminLayoutComponent {
+  private readonly branding = inject(InstallationBrandingService);
   private readonly authService = inject(AuthService);
   private readonly cuentaService = inject(CuentaService);
   private readonly router = inject(Router);
@@ -59,7 +61,7 @@ export class AdminLayoutComponent {
   }
 
   get brandName(): string {
-    return this.analisisMode ? 'Análisis' : 'Computer & Electronic';
+    return this.analisisMode ? 'Análisis' : this.branding.displayName();
   }
 
   get brandKicker(): string {

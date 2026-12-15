@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "installation": {
+    "environment": "test"
+  },
+  "branding": {
+    "displayName": "Computer & Electronic",
+    "shortName": "C&E",
+    "logoUrl": "/LogoEmpresa1.png",
+    "faviconUrl": "/logoCompuu.ico",
+    "colors": {
+      "primary": "#4fd1ff",
+      "secondary": "#38bdf8",
+      "accent": "#00e5ff"
+    },
+    "typography": {
+      "fontFamily": "Inter, Geist, sans-serif"
+    }
+  },
+  "contact": {
+    "phone": "+57 302 5499616",
+    "whatsapp": "+57 317 290 1206",
+    "email": "soporte@computerelectronic.com",
+    "address": "B.Gaitan Calle 50 #53-04",
+    "website": "https://test.computerelectroniccentersas.com/"
+  },
+  "urls": {
+    "apiOrigin": "https://api-test.computerelectroniccentersas.com",
+    "apiBaseUrl": "https://api-test.computerelectroniccentersas.com/api",
+    "publicWebBaseUrl": "https://test.computerelectroniccentersas.com"
+  },
+  "features": {
+    "showPublicCatalog": true
+  }
+}

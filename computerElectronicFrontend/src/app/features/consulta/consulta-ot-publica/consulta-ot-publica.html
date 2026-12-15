@@ -10,11 +10,11 @@
   @if (faseExperiencia !== 'inicializando') {
     <header class="ce-topbar" [class.ce-topbar--tracking]="faseExperiencia === 'seguimiento'">
       <div class="ce-brand">
-        <a routerLink="/" class="ce-brand-link" aria-label="Ir al inicio de Computer & Electronic">
-          <img src="/LogoEmpresa1.png" alt="Logo C&E" class="ce-brand-logo" />
+        <a routerLink="/" class="ce-brand-link" [attr.aria-label]="'Ir al inicio de ' + nombreComercial">
+          <img [src]="logoSrc" [alt]="'Logo ' + nombreCorto" class="ce-brand-logo" (error)="onLogoError()" />
         </a>
         <div class="ce-brand-text">
-          <span class="ce-brand-title">Centro de Experiencia C&amp;E</span>
+          <span class="ce-brand-title">Centro de Experiencia {{ nombreCorto }}</span>
           <span class="ce-brand-subtitle">CONSULTA DE SERVICIO TÉCNICO OFICIAL</span>
         </div>
       </div>
@@ -31,13 +31,13 @@
       <div class="ce-loader-card">
         <div class="ce-loader-logo-halo">
           <div class="ce-halo-glow" aria-hidden="true"></div>
-          <img src="/LogoEmpresa1.png" alt="Computer & Electronic" class="ce-loader-logo" />
+          <img [src]="logoSrc" [alt]="nombreComercial" class="ce-loader-logo" (error)="onLogoError()" />
         </div>
 
         <div class="ce-loader-content">
           <div class="ce-loader-badge">
             <span class="ce-pulse-dot" aria-hidden="true"></span>
-            <span>CENTRO DE EXPERIENCIA C&E</span>
+            <span>CENTRO DE EXPERIENCIA {{ nombreCorto }}</span>
           </div>
 
           <h2 class="ce-loader-heading">Estamos cargando el Centro de Experiencia</h2>
@@ -141,7 +141,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">help_outline</span>
             <p>
               ¿Dónde encuentro mi código? Lo encuentras en el comprobante impreso entregado en recepción
-              o en el enlace del mensaje de WhatsApp enviado por Computer &amp; Electronic.
+              o en el enlace del mensaje de WhatsApp enviado por {{ nombreComercial }}.
             </p>
           </div>
         </section>
@@ -850,6 +850,18 @@
                       <span>Llamar: {{ c.telefono }}</span>
                     </a>
                   }
+                  @if (emailTaller && mailHref(emailTaller); as href) {
+                    <a class="ce-support-btn" [href]="href">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>
+                      <span>{{ emailTaller }}</span>
+                    </a>
+                  }
+                  @if (sitioWebVisible; as href) {
+                    <a class="ce-support-btn" [href]="href" target="_blank" rel="noopener noreferrer">
+                      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">language</span>
+                      <span>Sitio web</span>
+                    </a>
+                  }
                 </div>
               </section>
             }
@@ -865,27 +877,46 @@
     <footer class="ce-global-footer">
       <div class="ce-footer-content">
         <div class="ce-footer-brand">
-          <img src="/LogoEmpresa1.png" alt="Logo C&E" class="ce-footer-logo" />
-          <span class="ce-footer-brand-text">Centro de Experiencia C&amp;E • Consulta Pública de Servicios Técnicos</span>
+          <img [src]="logoSrc" [alt]="'Logo ' + nombreCorto" class="ce-footer-logo" (error)="onLogoError()" />
+          <span class="ce-footer-brand-text">Centro de Experiencia {{ nombreCorto }} • Consulta Pública de Servicios Técnicos</span>
         </div>
         <div class="ce-footer-info">
-          <span class="ce-footer-info-item">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
-            <span>{{ direccionTaller }}</span>
-          </span>
-          <span class="ce-footer-divider" aria-hidden="true">•</span>
-          <a class="ce-footer-info-item ce-footer-link" [href]="waHref(whatsappTaller)" target="_blank" rel="noopener noreferrer">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
-            <span>WhatsApp: {{ whatsappTaller }}</span>
-          </a>
-          <span class="ce-footer-divider" aria-hidden="true">•</span>
-          <a class="ce-footer-info-item ce-footer-link" [href]="telHref(telefonoTaller)">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
-            <span>Tel: {{ telefonoTaller }}</span>
-          </a>
+          @if (direccionTaller) {
+            <span class="ce-footer-info-item">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+              <span>{{ direccionTaller }}</span>
+            </span>
+          }
+          @if (waHref(whatsappTaller); as href) {
+            @if (direccionTaller) {
+              <span class="ce-footer-divider" aria-hidden="true">•</span>
+            }
+            <a class="ce-footer-info-item ce-footer-link" [href]="href" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
+              <span>WhatsApp: {{ whatsappTaller }}</span>
+            </a>
+          }
+          @if (telHref(telefonoTaller); as href) {
+            @if (direccionTaller || whatsappTaller) {
+              <span class="ce-footer-divider" aria-hidden="true">•</span>
+            }
+            <a class="ce-footer-info-item ce-footer-link" [href]="href">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">call</span>
+              <span>Tel: {{ telefonoTaller }}</span>
+            </a>
+          }
+          @if (sitioWebVisible; as href) {
+            @if (direccionTaller || whatsappTaller || telefonoTaller) {
+              <span class="ce-footer-divider" aria-hidden="true">•</span>
+            }
+            <a class="ce-footer-info-item ce-footer-link" [href]="href" target="_blank" rel="noopener noreferrer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span>
+              <span>Sitio web</span>
+            </a>
+          }
         </div>
         <div class="ce-footer-copy font-mono">
-          © {{ anioActual }} C&amp;E Servicios Técnicos. Todos los derechos reservados.
+          © {{ anioActual }} {{ nombreComercial }}. Todos los derechos reservados.
         </div>
       </div>
     </footer>

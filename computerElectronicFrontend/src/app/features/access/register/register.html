@@ -14,15 +14,15 @@
 
       <div class="aside-content">
         <div class="aside-brand">
-          <img src="/LogoEmpresa1.png" alt="Computer &amp; Electronic" class="aside-logo">
-          <strong>Computer &amp; Electronic</strong>
+          <img [src]="logoSrc" [alt]="brandName" class="aside-logo" (error)="onLogoError()">
+          <strong>{{ brandName }}</strong>
         </div>
 
         <div class="aside-copy">
           <span class="aside-chip">Nueva cuenta</span>
           <p>
             Crea tu cuenta para acceder a la plataforma de
-            Computer &amp; Electronic.
+            {{ brandName }}.
           </p>
         </div>
 

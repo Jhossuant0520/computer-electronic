@@ -226,3 +226,4 @@ Reglas:
 | Código de barras | [FASE_CODIGO_BARRAS.md](../frontend/FASE_CODIGO_BARRAS.md) |
 | 3.5 Ventas | [FASE_3_5_VENTAS.md](../frontend/FASE_3_5_VENTAS.md) |
 | 3.6 Compras | [FASE_3_6_COMPRAS.md](../frontend/FASE_3_6_COMPRAS.md) |
+| Instalación por `config.json` | [INSTALACION.md](../frontend/INSTALACION.md) |

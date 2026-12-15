@@ -1,5 +1,9 @@
 # Configuración de entornos y URL de la API (Frontend Angular)
 
+Después del build, las URLs efectivas, el branding y el contacto salen de `/config/config.json`. El procedimiento para sustituir ese archivo sin recompilar está en [INSTALACION.md](./INSTALACION.md).
+
+`src/environments/` sigue siendo el valor compilado. En desarrollo se usa solo si `config.json` falta o no valida. En producción un JSON inválido detiene el arranque.
+
 ## 1. Propósito
 
 Centralizar la URL base del backend SOLVIX en una única fuente de verdad (`environment`), para poder cambiar entre desarrollo local, pruebas externas y producción futura **sin modificar servicios, guards ni interceptores**.

@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs/operators';
@@ -12,6 +16,10 @@ import { UserService } from '../../../core/services/user.service';
   styleUrls: ['./register.scss']
 })
 export class Register {
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
 
   form: FormGroup;
 
@@ -89,5 +97,13 @@ export class Register {
           }
         }
       });
+  }
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
   }
 }

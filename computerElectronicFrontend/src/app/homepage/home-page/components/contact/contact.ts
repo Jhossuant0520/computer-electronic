@@ -1,6 +1,13 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import {
+  InstallationContactService,
+  mailtoHref,
+  telHref,
+  websiteHref,
+  whatsappHref
+} from '../../../../core/config/installation-contact.service';
 
 @Component({
   selector: 'app-contact',
@@ -10,8 +17,16 @@ import { FormsModule } from '@angular/forms';
   styleUrls: ['./contact.scss']
 })
 export class Contact {
-  readonly whatsappUrl = 'https://wa.me/573172901206';
-  readonly whatsappLabel = '+57 317 290 1206';
+  private readonly installationContact = inject(InstallationContactService);
+
+  readonly whatsappLabel = this.installationContact.present('whatsapp', '+57 317 290 1206');
+  readonly whatsappUrl = whatsappHref(this.whatsappLabel);
+  readonly direccion = this.installationContact.present('address', 'Barrio Gaitan Calle 50 #53-04');
+  readonly telefono = this.installationContact.present('phone', null);
+  readonly telefonoHref = telHref(this.telefono);
+  readonly email = this.installationContact.present('email', null);
+  readonly emailHref = mailtoHref(this.email);
+  readonly websiteUrl = websiteHref(this.installationContact.present('website', null));
   submitted = false;
   invalid = false;
   noBackend = false;
@@ -44,10 +59,11 @@ export class Contact {
       this.form.message.trim()
     ].join(' ');
 
-    window.open(
-      `${this.whatsappUrl}?text=${encodeURIComponent(texto)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+    const destino = whatsappHref(this.whatsappLabel, texto);
+    if (!destino) {
+      return;
+    }
+
+    window.open(destino, '_blank', 'noopener,noreferrer');
   }
 }

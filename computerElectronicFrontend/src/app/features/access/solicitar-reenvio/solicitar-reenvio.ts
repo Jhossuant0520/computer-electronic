@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -13,6 +17,10 @@ import { UserService } from '../../../core/services/user.service';
   styleUrl: './solicitar-reenvio.scss'
 })
 export class SolicitarReenvio {
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
 
   form: FormGroup;
   cargando = false;
@@ -51,5 +59,13 @@ export class SolicitarReenvio {
           }
         }
       });
+  }
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
   }
 }

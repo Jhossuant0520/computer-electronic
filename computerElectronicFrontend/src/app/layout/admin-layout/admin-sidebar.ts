@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
+import { InstallationBrandingService } from '../../core/config/installation-branding.service';
 import { AdminNavGroup } from './admin-nav';
 
 @Component({
@@ -21,8 +22,10 @@ import { AdminNavGroup } from './admin-nav';
   styleUrl: './admin-sidebar.scss'
 })
 export class AdminSidebarComponent implements AfterViewInit, OnChanges, OnDestroy {
+  private readonly branding = inject(InstallationBrandingService);
+
   @Input() groups: AdminNavGroup[] = [];
-  @Input() brandName = 'Computer & Electronic';
+  @Input() brandName = this.branding.displayName();
   @Input() brandKicker = 'Panel administrativo';
   /** Conserva query params (periodo) al cambiar de vista de análisis. */
   @Input() preserveQuery = false;

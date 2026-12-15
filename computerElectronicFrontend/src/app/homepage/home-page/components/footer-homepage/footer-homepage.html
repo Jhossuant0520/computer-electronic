@@ -2,16 +2,17 @@
   <div class="footer-homepage__container">
     <div class="footer-homepage__grid">
       <div class="footer-homepage__brand">
-        <a class="footer-homepage__brand-link" routerLink="/" fragment="inicio" aria-label="Computer &amp; Electronic — Inicio">
+        <a class="footer-homepage__brand-link" routerLink="/" fragment="inicio" [attr.aria-label]="brandName + ' — Inicio'">
           <img
             class="footer-homepage__logo"
             [src]="logoSrc"
-            alt="Computer &amp; Electronic"
+            [alt]="brandName"
             width="140"
             height="40"
+            (error)="onLogoError()"
           />
           <span class="footer-homepage__identity">
-            <span class="footer-homepage__name">Computer &amp; Electronic</span>
+            <span class="footer-homepage__name">{{ brandName }}</span>
             <span class="footer-homepage__kicker">Tech &amp; Security</span>
           </span>
         </a>
@@ -40,18 +41,36 @@
 
       <div class="footer-homepage__column">
         <h3 class="footer-homepage__heading">Contacto</h3>
-        <a class="footer-homepage__contact-row" href="mailto:soporte@computerelectronic.com">
-          <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">mail</span>
-          <span>soporte&#64;computerelectronic.com</span>
-        </a>
-        <a class="footer-homepage__contact-row" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
-          <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">call</span>
-          <span>{{ whatsappLabel }}</span>
-        </a>
-        <div class="footer-homepage__contact-row footer-homepage__contact-row--static">
-          <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">location_on</span>
-          <span>{{ direccion }}</span>
-        </div>
+        @if (emailHref) {
+          <a class="footer-homepage__contact-row" [href]="emailHref">
+            <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">mail</span>
+            <span>{{ email }}</span>
+          </a>
+        }
+        @if (whatsappUrl) {
+          <a class="footer-homepage__contact-row" [href]="whatsappUrl" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">call</span>
+            <span>{{ whatsappLabel }}</span>
+          </a>
+        }
+        @if (telefonoHref) {
+          <a class="footer-homepage__contact-row" [href]="telefonoHref">
+            <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">call</span>
+            <span>{{ telefono }}</span>
+          </a>
+        }
+        @if (direccion) {
+          <div class="footer-homepage__contact-row footer-homepage__contact-row--static">
+            <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">location_on</span>
+            <span>{{ direccion }}</span>
+          </div>
+        }
+        @if (websiteUrl) {
+          <a class="footer-homepage__contact-row" [href]="websiteUrl" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined footer-homepage__icon" aria-hidden="true">language</span>
+            <span>Sitio web</span>
+          </a>
+        }
         <div class="footer-homepage__status">
           <span class="footer-homepage__status-dot" aria-hidden="true"></span>
           <span>Lab Operativo</span>
@@ -60,7 +79,7 @@
     </div>
 
     <div class="footer-homepage__bottom">
-      <p>© {{ currentYear }} Computer &amp; Electronic. Todos los derechos reservados.</p>
+      <p>© {{ currentYear }} {{ brandName }}. Todos los derechos reservados.</p>
       <div class="footer-homepage__legal">
         <span>Políticas de Garantía</span>
         <span>Términos de Servicio</span>

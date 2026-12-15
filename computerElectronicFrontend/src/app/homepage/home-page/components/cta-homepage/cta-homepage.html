@@ -18,15 +18,17 @@
             <span class="material-symbols-outlined cta-homepage__btn-icon" aria-hidden="true">place</span>
             <span>Ver Dirección y Horarios</span>
           </a>
-          <a
-            class="cta-homepage__btn cta-homepage__btn--secondary"
-            [href]="whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="cta-homepage__pulse" aria-hidden="true"></span>
-            <span>Escribir al WhatsApp</span>
-          </a>
+          @if (whatsappUrl) {
+            <a
+              class="cta-homepage__btn cta-homepage__btn--secondary"
+              [href]="whatsappUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="cta-homepage__pulse" aria-hidden="true"></span>
+              <span>Escribir al WhatsApp</span>
+            </a>
+          }
         </div>
       </div>
 

@@ -9,17 +9,18 @@
       routerLink="/"
       fragment="inicio"
       (click)="goToFragment($event, 'inicio')"
-      aria-label="Computer &amp; Electronic — Inicio"
+      [attr.aria-label]="brandName + ' — Inicio'"
     >
       <img
         class="ce-nav__logo"
         [src]="logoSrc"
-        alt="Computer &amp; Electronic"
+        [alt]="brandName"
         width="140"
         height="40"
+        (error)="onLogoError()"
       />
       <span class="ce-nav__identity">
-        <span class="ce-nav__name">Computer &amp; Electronic</span>
+        <span class="ce-nav__name">{{ brandName }}</span>
       </span>
     </a>
 

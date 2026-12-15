@@ -1,4 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CotizacionComercialService } from '../../../core/services/cotizacion-comercial.service';
 import { ConsultaCotizacionPublicaDTO } from '../../../core/models/cotizacion-comercial.models';
@@ -17,12 +21,25 @@ type Estado = 'loading' | 'ready' | 'error' | 'sin-token';
   styleUrl: '../consulta-documento-publica/consulta-documento-publica.scss'
 })
 export class ConsultaCotizacionPublicaComponent implements OnInit {
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
+
   state: Estado = 'loading';
   data: ConsultaCotizacionPublicaDTO | null = null;
   errorMessage = 'No encontramos esta cotización.';
 
   readonly fecha = formatFechaVenta;
   readonly money = formatImporte;
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
+  }
 
   constructor(
     private route: ActivatedRoute,
