@@ -141,6 +141,11 @@
       "defaultValue": "static/branding/LogoEmpresa1-pdf.png"
     },
     {
+      "name": "app.company.logo-file",
+      "type": "java.lang.String",
+      "description": "Ruta absoluta del logo PDF externo por instalación. Si está definida, reemplaza logo-classpath; si el archivo no existe o no es una imagen compatible, falla en claro."
+    },
+    {
       "name": "app.company.footer-text",
       "type": "java.lang.String",
       "description": "Texto de pie de página en documentos PDF."

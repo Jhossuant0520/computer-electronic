@@ -4,6 +4,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.DecimalFormat;
@@ -22,6 +26,7 @@ import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import com.newproject.jhocadi.projectComputerElectronicBackend.config.EmpresaDocumentoProperties;
 import com.newproject.jhocadi.projectComputerElectronicBackend.config.SoftwareDocumentoProperties;
@@ -37,6 +42,9 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <p>C.3.1: {@link #logoHtml()} cachea el fragmento HTML (data URI) durante la vida de la JVM.
  * Sin TTL: cambios del logo en disco requieren reinicio.
+ * <p>Si {@code app.company.logo-file} está definida, se usa el archivo externo. Si falta,
+ * está vacío o no es una imagen compatible (PNG/JPEG/SVG), falla en claro. Sin esa
+ * propiedad se conserva el logo del classpath ({@code app.company.logo-classpath}).
  */
 @Component
 @RequiredArgsConstructor
@@ -46,11 +54,13 @@ public class DocumentoPlantillaSupport {
     private static final DateTimeFormatter FECHA_HORA =
         DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final Locale LOCALE_CO = Locale.forLanguageTag("es-CO");
+    private static final String CACHE_FILE_PREFIX = "file:";
+    private static final String CACHE_CLASSPATH_PREFIX = "classpath:";
 
     private final EmpresaDocumentoProperties empresa;
     private final SoftwareDocumentoProperties software;
 
-    /** path classpath normalizado → HTML + bytes originales. */
+    /** clave de origen (file:/classpath:) → HTML + bytes. */
     private final ConcurrentHashMap<String, CachedLogo> logoCache = new ConcurrentHashMap<>();
     private final AtomicLong logoPhysicalLoads = new AtomicLong();
 
@@ -138,31 +148,64 @@ public class DocumentoPlantillaSupport {
     }
 
     private String logoHtml() {
+        String logoFile = empresa.getLogoFile();
+        if (StringUtils.hasText(logoFile)) {
+            return logoHtmlFromExternalFile(logoFile.trim());
+        }
+        return logoHtmlFromClasspath();
+    }
+
+    private String logoHtmlFromExternalFile(String configuredPath) {
+        Path path = resolveExternalLogoPath(configuredPath);
+        String cacheKey = CACHE_FILE_PREFIX + path.toAbsolutePath().normalize();
+        long t0 = System.nanoTime();
+        CachedLogo hit = logoCache.get(cacheKey);
+        if (hit != null) {
+            log.debug("PDF-RES logo cache hit source=file path={}", path);
+            recordLogoTiming(t0, hit.bytes);
+            return hit.html;
+        }
+        synchronized (logoCache) {
+            hit = logoCache.get(cacheKey);
+            if (hit != null) {
+                log.debug("PDF-RES logo cache hit source=file path={}", path);
+                recordLogoTiming(t0, hit.bytes);
+                return hit.html;
+            }
+            CachedLogo loaded = loadLogoFromFile(path);
+            logoCache.put(cacheKey, loaded);
+            recordLogoTiming(t0, loaded.bytes);
+            return loaded.html;
+        }
+    }
+
+    private String logoHtmlFromClasspath() {
         String path = empresa.getLogoClasspath();
         if (path == null || path.isBlank()) {
             return "";
         }
         String normalized = path.startsWith("/") ? path.substring(1) : path;
+        String cacheKey = CACHE_CLASSPATH_PREFIX + normalized;
         long t0 = System.nanoTime();
-        CachedLogo hit = logoCache.get(normalized);
+        CachedLogo hit = logoCache.get(cacheKey);
         if (hit != null) {
-            log.debug("PDF-RES logo cache hit path={}", normalized);
+            log.debug("PDF-RES logo cache hit source=classpath path={}", normalized);
             recordLogoTiming(t0, hit.bytes);
             return hit.html;
         }
-        // computeIfAbsent no admite null: sincronizar carga y no cachear fallos.
+        // computeIfAbsent no admite null: sincronizar carga y no cachear fallos de classpath.
         synchronized (logoCache) {
-            hit = logoCache.get(normalized);
+            hit = logoCache.get(cacheKey);
             if (hit != null) {
-                log.debug("PDF-RES logo cache hit path={}", normalized);
+                log.debug("PDF-RES logo cache hit source=classpath path={}", normalized);
                 recordLogoTiming(t0, hit.bytes);
                 return hit.html;
             }
-            CachedLogo loaded = loadLogoPhysical(normalized);
+            CachedLogo loaded = loadLogoFromClasspath(normalized);
             if (loaded == null) {
                 return "";
             }
-            logoCache.put(normalized, loaded);
+            logoCache.put(cacheKey, loaded);
             recordLogoTiming(t0, loaded.bytes);
             return loaded.html;
         }
@@ -175,11 +218,50 @@ public class DocumentoPlantillaSupport {
         }
     }
 
+    private static Path resolveExternalLogoPath(String configuredPath) {
+        try {
+            return Path.of(configuredPath).toAbsolutePath().normalize();
+        } catch (InvalidPathException ex) {
+            throw new IllegalStateException(
+                "No se puede usar el logo PDF externo: la ruta configurada en "
+                    + "app.company.logo-file no es válida: " + configuredPath,
+                ex);
+        }
+    }
+
     /**
-     * Carga física + Base64. Devuelve {@code null} si no hay recurso usable
+     * Carga el logo externo. Si falla, lanza error claro (sin caer al classpath).
+     */
+    private CachedLogo loadLogoFromFile(Path path) {
+        if (!Files.isRegularFile(path)) {
+            throw new IllegalStateException(
+                "No se puede usar el logo PDF externo: no existe un archivo en "
+                    + "app.company.logo-file=" + path);
+        }
+        byte[] bytes;
+        try {
+            bytes = Files.readAllBytes(path);
+        } catch (IOException ex) {
+            throw new IllegalStateException(
+                "No se puede usar el logo PDF externo: no se pudo leer "
+                    + "app.company.logo-file=" + path,
+                ex);
+        }
+        if (bytes.length == 0) {
+            throw new IllegalStateException(
+                "No se puede usar el logo PDF externo: el archivo está vacío "
+                    + "(app.company.logo-file=" + path + ")");
+        }
+        String fileName = path.getFileName() != null ? path.getFileName().toString() : path.toString();
+        String mime = validateCompatibleImage(fileName, bytes, path.toString());
+        return toCachedLogo(mime, bytes, "file", path.toString());
+    }
+
+    /**
+     * Carga física + Base64 del classpath. Devuelve {@code null} si no hay recurso usable
      * (no se cachea el fallo para permitir reintento tras despliegue parcial).
      */
-    private CachedLogo loadLogoPhysical(String normalized) {
+    private CachedLogo loadLogoFromClasspath(String normalized) {
         ClassPathResource resource = new ClassPathResource(
             Objects.requireNonNull(normalized, "normalized logo classpath"));
         if (!resource.exists()) {
@@ -193,15 +275,63 @@ public class DocumentoPlantillaSupport {
                 return null;
             }
             String mime = mimeFromPath(normalized);
-            String b64 = Base64.getEncoder().encodeToString(bytes);
-            String html = "<img class=\"doc-logo\" src=\"data:" + mime + ";base64," + b64 + "\" alt=\"Logo\"/>";
-            logoPhysicalLoads.incrementAndGet();
-            log.debug("PDF-RES logo cached path={} bytes={}", normalized, bytes.length);
-            return new CachedLogo(html, bytes.length);
+            return toCachedLogo(mime, bytes, "classpath", normalized);
         } catch (IOException e) {
             log.warn("No se pudo cargar logo classpath {}: {}", normalized, e.getMessage());
             return null;
         }
+    }
+
+    private CachedLogo toCachedLogo(String mime, byte[] bytes, String source, String path) {
+        String b64 = Base64.getEncoder().encodeToString(bytes);
+        String html = "<img class=\"doc-logo\" src=\"data:" + mime + ";base64," + b64 + "\" alt=\"Logo\"/>";
+        logoPhysicalLoads.incrementAndGet();
+        log.debug("PDF-RES logo cached source={} path={} bytes={}", source, path, bytes.length);
+        return new CachedLogo(html, bytes.length);
+    }
+
+    /**
+     * Comprueba extensión y firma mínimas compatibles con el render actual (PNG/JPEG/SVG).
+     */
+    static String validateCompatibleImage(String fileName, byte[] bytes, String displayPath) {
+        String mime = mimeFromPath(fileName);
+        String lower = fileName.toLowerCase(Locale.ROOT);
+        if (!(lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg")
+                || lower.endsWith(".svg"))) {
+            throw new IllegalStateException(
+                "No se puede usar el logo PDF externo: el archivo no es una imagen compatible "
+                    + "(PNG, JPEG o SVG). app.company.logo-file=" + displayPath);
+        }
+        if (lower.endsWith(".png")) {
+            if (bytes.length < 8
+                    || bytes[0] != (byte) 0x89
+                    || bytes[1] != 0x50
+                    || bytes[2] != 0x4E
+                    || bytes[3] != 0x47) {
+                throw new IllegalStateException(
+                    "No se puede usar el logo PDF externo: el archivo no es un PNG válido "
+                        + "(app.company.logo-file=" + displayPath + ")");
+            }
+        } else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) {
+            if (bytes.length < 3
+                    || (bytes[0] & 0xFF) != 0xFF
+                    || (bytes[1] & 0xFF) != 0xD8
+                    || (bytes[2] & 0xFF) != 0xFF) {
+                throw new IllegalStateException(
+                    "No se puede usar el logo PDF externo: el archivo no es un JPEG válido "
+                        + "(app.company.logo-file=" + displayPath + ")");
+            }
+        } else if (lower.endsWith(".svg")) {
+            String head = new String(bytes, 0, Math.min(bytes.length, 512), StandardCharsets.UTF_8)
+                .trim()
+                .toLowerCase(Locale.ROOT);
+            if (!(head.startsWith("<") && head.contains("svg"))) {
+                throw new IllegalStateException(
+                    "No se puede usar el logo PDF externo: el archivo no es un SVG válido "
+                        + "(app.company.logo-file=" + displayPath + ")");
+            }
+        }
+        return mime;
     }
 
     /** Lecturas físicas del logo (tests / diagnóstico). */
