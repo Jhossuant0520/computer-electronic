@@ -1,4 +1,8 @@
 import { Component, HostListener, OnDestroy, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../../core/config/installation-branding.service';
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -24,8 +28,12 @@ export class NavbarHomepage implements OnDestroy {
   activeSection = 'inicio';
   menuOpen = false;
 
-  /** Slot para el PNG oficial. Colocar el archivo en `public/LogoEmpresa1.png`. */
-  readonly logoSrc = '/LogoEmpresa1.png';
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+
+  /** Logo de la instalación. Si no carga, vuelve al logo compilado. */
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
 
   /**
    * Enlaces de la barra (orden fijo).
@@ -41,6 +49,14 @@ export class NavbarHomepage implements OnDestroy {
 
   /** Cancela un scroll diferido pendiente al elegir otro ancla rápidamente. */
   private pendingScrollTimer: ReturnType<typeof setTimeout> | null = null;
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
+  }
 
   constructor() {
     this.viewport.setOffset([0, 100]);

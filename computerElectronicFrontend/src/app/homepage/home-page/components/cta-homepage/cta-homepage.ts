@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import {
+  InstallationContactService,
+  whatsappHref
+} from '../../../../core/config/installation-contact.service';
 
 @Component({
   selector: 'app-cta-homepage',
@@ -10,5 +14,8 @@ import { RouterLink } from '@angular/router';
   styleUrl: './cta-homepage.scss'
 })
 export class CtaHomepage {
-  readonly whatsappUrl = 'https://wa.me/573172901206';
+  private readonly installationContact = inject(InstallationContactService);
+  readonly whatsappUrl = whatsappHref(
+    this.installationContact.present('whatsapp', '+57 317 290 1206')
+  );
 }

@@ -25,7 +25,7 @@ html, body {
   min-height: 100%;
   margin: 0;
   padding: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans, 'Inter', sans-serif);
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;

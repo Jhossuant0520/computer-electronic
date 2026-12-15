@@ -60,16 +60,18 @@
             <p class="descripcion descripcion--muted">Sin descripción adicional.</p>
           }
 
-          <div class="detail-actions">
-            <a
-              class="detail-btn detail-btn--primary"
-              [href]="whatsappUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Contactar por WhatsApp
-            </a>
-          </div>
+          @if (whatsappUrl) {
+            <div class="detail-actions">
+              <a
+                class="detail-btn detail-btn--primary"
+                [href]="whatsappUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Contactar por WhatsApp
+              </a>
+            </div>
+          }
         </div>
       </article>
     }

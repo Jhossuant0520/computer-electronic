@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,6 +15,11 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrls: ['./login.scss']
 })
 export class LoginComponent {
+  private readonly branding = inject(InstallationBrandingService);
+  private logoFallback = false;
+  logoSrc = this.branding.logoUrl();
+  readonly brandName = this.branding.displayName();
+
   usuarioLogin = '';
   passwordLogin = '';
   error = '';
@@ -33,6 +42,14 @@ export class LoginComponent {
         this.loading = false;
       }
     });
+  }
+
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
   }
 
   togglePassword() {

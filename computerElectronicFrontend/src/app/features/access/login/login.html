@@ -54,8 +54,8 @@
   <main class="login-main fade-up">
     <div class="login-brand">
       <div class="brand-row">
-        <img src="/LogoEmpresa1.png" alt="Computer &amp; Electronic" class="brand-logo" width="140" height="40" />
-        <h1>Computer &amp; Electronic</h1>
+        <img [src]="logoSrc" [alt]="brandName" class="brand-logo" width="140" height="40" (error)="onLogoError()" />
+        <h1>{{ brandName }}</h1>
       </div>
       <p>Plataforma de gestión de ventas y clientes</p>
     </div>

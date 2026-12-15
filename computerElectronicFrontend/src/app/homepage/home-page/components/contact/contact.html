@@ -9,15 +9,17 @@
         </p>
 
         <div class="contact-info__list">
-          <div class="contact-info__item">
-            <div class="contact-info__icon contact-info__icon--primary" aria-hidden="true">
-              <span class="material-symbols-outlined">location_on</span>
+          @if (direccion) {
+            <div class="contact-info__item">
+              <div class="contact-info__icon contact-info__icon--primary" aria-hidden="true">
+                <span class="material-symbols-outlined">location_on</span>
+              </div>
+              <div class="contact-info__content">
+                <h3 class="contact-info__label">Dirección</h3>
+                <p class="contact-info__text">{{ direccion }}</p>
+              </div>
             </div>
-            <div class="contact-info__content"> 
-              <h3 class="contact-info__label">Dirección</h3>
-              <p class="contact-info__text">Barrio Gaitan Calle 50 #53-04</p>
-            </div>
-          </div>
+          }
 
           <div class="contact-info__item">
             <div class="contact-info__icon contact-info__icon--secondary" aria-hidden="true">
@@ -30,26 +32,63 @@
             </div>
           </div>
 
-          <div class="contact-info__item">
-            <div class="contact-info__icon contact-info__icon--neutral" aria-hidden="true">
-              <span class="material-symbols-outlined">chat</span>
+          @if (whatsappLabel) {
+            <div class="contact-info__item">
+              <div class="contact-info__icon contact-info__icon--neutral" aria-hidden="true">
+                <span class="material-symbols-outlined">chat</span>
+              </div>
+              <div class="contact-info__content">
+                <h3 class="contact-info__label">Línea Directa &amp; WhatsApp</h3>
+                <p class="contact-info__text">{{ whatsappLabel }}</p>
+              </div>
             </div>
-            <div class="contact-info__content">
-              <h3 class="contact-info__label">Línea Directa &amp; WhatsApp</h3>
-              <p class="contact-info__text">{{ whatsappLabel }}</p>
+          }
+          @if (telefonoHref) {
+            <div class="contact-info__item">
+              <div class="contact-info__icon contact-info__icon--neutral" aria-hidden="true">
+                <span class="material-symbols-outlined">call</span>
+              </div>
+              <div class="contact-info__content">
+                <h3 class="contact-info__label">Teléfono</h3>
+                <p class="contact-info__text"><a [href]="telefonoHref">{{ telefono }}</a></p>
+              </div>
             </div>
-          </div>
+          }
+          @if (emailHref) {
+            <div class="contact-info__item">
+              <div class="contact-info__icon contact-info__icon--neutral" aria-hidden="true">
+                <span class="material-symbols-outlined">mail</span>
+              </div>
+              <div class="contact-info__content">
+                <h3 class="contact-info__label">Correo</h3>
+                <p class="contact-info__text"><a [href]="emailHref">{{ email }}</a></p>
+              </div>
+            </div>
+          }
+          @if (websiteUrl) {
+            <div class="contact-info__item">
+              <div class="contact-info__icon contact-info__icon--neutral" aria-hidden="true">
+                <span class="material-symbols-outlined">language</span>
+              </div>
+              <div class="contact-info__content">
+                <h3 class="contact-info__label">Sitio web</h3>
+                <p class="contact-info__text"><a [href]="websiteUrl" target="_blank" rel="noopener noreferrer">{{ websiteUrl }}</a></p>
+              </div>
+            </div>
+          }
         </div>
 
-        <a
-          class="contact-info__whatsapp"
-          [href]="whatsappUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="material-symbols-outlined contact-info__whatsapp-icon" aria-hidden="true">send</span>
-          <span>Iniciar Chat Rápido por WhatsApp</span>
-        </a>
+        @if (whatsappUrl) {
+          <a
+            class="contact-info__whatsapp"
+            [href]="whatsappUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="material-symbols-outlined contact-info__whatsapp-icon" aria-hidden="true">send</span>
+            <span>Iniciar Chat Rápido por WhatsApp</span>
+          </a>
+        }
       </aside>
 
       <div class="contact-form-panel">
@@ -142,9 +181,14 @@
             </p>
           }
 
-          @if (noBackend) {
+          @if (noBackend && whatsappLabel) {
             <p class="contact-form__alert" role="status">
               El formulario quedó listo, pero aún no hay un canal de envío web. Usa WhatsApp {{ whatsappLabel }} para contactarnos ahora.
+            </p>
+          }
+          @if (noBackend && !whatsappLabel) {
+            <p class="contact-form__alert" role="status">
+              El formulario quedó listo, pero esta instalación no tiene un WhatsApp configurado.
             </p>
           }
 

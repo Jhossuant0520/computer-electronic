@@ -4,7 +4,7 @@
   <div class="access-grid" aria-hidden="true"></div>
 
   <a class="access-home" routerLink="/" aria-label="Ir al inicio">
-    <img src="/LogoEmpresa1.png" alt="Computer &amp; Electronic" class="access-logo">
+    <img [src]="logoSrc" [alt]="brandName" class="access-logo" (error)="onLogoError()">
   </a>
 
   <div class="access-card fade-up">

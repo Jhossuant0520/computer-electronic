@@ -1,4 +1,15 @@
-import { Component, OnInit, Optional } from '@angular/core';
+import { Component, OnInit, Optional, inject } from '@angular/core';
+import {
+  DEFAULT_LOGO_URL,
+  InstallationBrandingService
+} from '../../../core/config/installation-branding.service';
+import {
+  InstallationContactService,
+  mailtoHref,
+  telHref as installationTelHref,
+  websiteHref,
+  whatsappHref
+} from '../../../core/config/installation-contact.service';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DocumentoOrdenServicioService } from '../../../core/services/documento-orden-servicio.service';
@@ -42,6 +53,14 @@ type PanelAccion = 'cerrado' | 'aprobar' | 'rechazar';
   styleUrl: './consulta-ot-publica.scss'
 })
 export class ConsultaOtPublicaComponent implements OnInit {
+  private readonly branding = inject(InstallationBrandingService);
+  private readonly installationContact = inject(InstallationContactService);
+  private logoFallback = false;
+
+  logoSrc = this.branding.logoUrl();
+  readonly nombreComercial = this.branding.displayName();
+  readonly nombreCorto = this.branding.shortName();
+
   state: Estado = 'loading';
   faseExperiencia: FaseExperiencia = 'inicializando';
   data: ConsultaOtPublicaDTO | null = null;
@@ -232,25 +251,56 @@ export class ConsultaOtPublicaComponent implements OnInit {
   readonly telefonoPrincipal = '+57 302 5499616';
 
   get contacto(): ContactoTallerPublicoDTO {
+    const api = this.data?.contacto;
+    if (this.installationContact.isLoaded()) {
+      return {
+        empresa: api?.empresa ?? this.nombreComercial,
+        telefono: this.installationContact.value('phone') ?? '',
+        whatsapp: this.installationContact.value('whatsapp') ?? '',
+        direccion: this.installationContact.value('address') ?? '',
+        sitioWeb: this.installationContact.value('website') || null
+      };
+    }
     return {
-      empresa: this.data?.contacto?.empresa ?? 'Computer & Electronic',
-      telefono: this.data?.contacto?.telefono?.trim() || this.telefonoPrincipal,
-      whatsapp: this.data?.contacto?.whatsapp?.trim() || this.whatsappPrincipal,
-      direccion: this.data?.contacto?.direccion?.trim() || this.direccionPrincipal,
-      sitioWeb: this.data?.contacto?.sitioWeb ?? null
+      empresa: api?.empresa ?? this.nombreComercial,
+      telefono: api?.telefono?.trim() || this.telefonoPrincipal,
+      whatsapp: api?.whatsapp?.trim() || this.whatsappPrincipal,
+      direccion: api?.direccion?.trim() || this.direccionPrincipal,
+      sitioWeb: api?.sitioWeb ?? null
     };
   }
 
+  onLogoError(): void {
+    if (this.logoFallback) {
+      return;
+    }
+    this.logoFallback = true;
+    this.logoSrc = DEFAULT_LOGO_URL;
+  }
+
   get whatsappTaller(): string {
-    return this.contacto.whatsapp?.trim() || this.whatsappPrincipal;
+    return this.contacto.whatsapp?.trim() ?? '';
   }
 
   get direccionTaller(): string {
-    return this.contacto.direccion?.trim() || this.direccionPrincipal;
+    return this.contacto.direccion?.trim() ?? '';
   }
 
   get telefonoTaller(): string {
-    return this.contacto.telefono?.trim() || this.telefonoPrincipal;
+    return this.contacto.telefono?.trim() ?? '';
+  }
+
+  /** Correo de la instalación. La consulta pública no lo mostraba; sin config sigue oculto. */
+  get emailTaller(): string | null {
+    return this.installationContact.present('email', null);
+  }
+
+  /** Sitio de la instalación. Sin config no se publica el sitio que venga en la orden. */
+  get sitioWebVisible(): string | null {
+    if (!this.installationContact.isLoaded()) {
+      return null;
+    }
+    return websiteHref(this.installationContact.value('website'));
   }
 
   get destacarContacto(): boolean {
@@ -394,19 +444,15 @@ export class ConsultaOtPublicaComponent implements OnInit {
   }
 
   telHref(valor: string | null | undefined): string | null {
-    if (!valor?.trim()) {
-      return null;
-    }
-    const digits = valor.replace(/[^\d+]/g, '');
-    return digits ? `tel:${digits}` : null;
+    return installationTelHref(valor);
   }
 
   waHref(valor: string | null | undefined): string | null {
-    if (!valor?.trim()) {
-      return null;
-    }
-    const digits = valor.replace(/\D/g, '');
-    return digits ? `https://wa.me/${digits}` : null;
+    return whatsappHref(valor);
+  }
+
+  mailHref(valor: string | null | undefined): string | null {
+    return mailtoHref(valor);
   }
 
   private abrirPanel(modo: 'aprobar' | 'rechazar'): void {

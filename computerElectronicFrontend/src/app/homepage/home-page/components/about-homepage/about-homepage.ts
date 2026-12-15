@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { InstallationBrandingService } from '../../../../core/config/installation-branding.service';
 import { CommonModule, ViewportScroller } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 
@@ -16,6 +17,7 @@ export interface AboutFocusItem {
   styleUrls: ['./about-homepage.scss']
 })
 export class AboutHomepage {
+  readonly brandName = inject(InstallationBrandingService).displayName();
   private readonly router = inject(Router);
   private readonly viewport = inject(ViewportScroller);
 

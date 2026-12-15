@@ -762,3 +762,15 @@ html[data-theme='dark'] .admin-shell {
     filter: none;
   }
 }
+
+/* Acentos de la instalación. Superficies, textos y data-theme no se tocan. */
+html.ce-install-brand .admin-shell,
+html.ce-install-brand .ce-dialog-panel .mat-mdc-dialog-surface,
+html.ce-install-brand .solvix-dialog-panel .mat-mdc-dialog-surface,
+html.ce-install-brand .cdk-overlay-pane.ce-dialog-panel .mat-mdc-dialog-surface,
+html.ce-install-brand .cdk-overlay-pane.solvix-dialog-panel .mat-mdc-dialog-surface {
+  --solvix-primary: var(--ce-install-primary);
+  --solvix-secondary: var(--ce-install-secondary);
+  --solvix-neon: var(--ce-install-accent);
+  --solvix-font: var(--ce-install-font);
+}

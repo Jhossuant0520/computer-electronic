@@ -4,7 +4,7 @@
   <div class="consulta-grid" aria-hidden="true"></div>
 
   <a routerLink="/" class="consulta-home" aria-label="Ir al inicio">
-    <img src="/LogoEmpresa1.png" alt="Computer &amp; Electronic" class="consulta-logo" />
+    <img [src]="logoSrc" [alt]="brandName" class="consulta-logo" (error)="onLogoError()" />
   </a>
   <div class="consulta-theme">
     <ce-theme-toggle />

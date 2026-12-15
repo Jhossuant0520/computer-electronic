@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subject, switchMap, takeUntil } from 'rxjs';
@@ -11,6 +11,10 @@ import {
   labelDisponibilidad,
   subirPaginaAlInicio
 } from '../catalogo-ui';
+import {
+  InstallationContactService,
+  digitsForWhatsApp
+} from '../../../../../core/config/installation-contact.service';
 
 type DetalleViewState = 'LOADING' | 'SUCCESS' | 'ERROR';
 
@@ -23,6 +27,7 @@ type DetalleViewState = 'LOADING' | 'SUCCESS' | 'ERROR';
 })
 export class CatalogDetail implements OnInit, AfterViewInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
+  private readonly installationContact = inject(InstallationContactService);
 
   viewState: DetalleViewState = 'LOADING';
   producto: CatalogoProducto | null = null;
@@ -53,7 +58,7 @@ export class CatalogDetail implements OnInit, AfterViewInit, OnDestroy {
       .subscribe({
         next: producto => {
           this.producto = producto;
-          this.whatsappUrl = enlaceWhatsAppProducto(producto);
+          this.whatsappUrl = this.enlaceWhatsApp(producto);
           this.viewState = 'SUCCESS';
           subirPaginaAlInicio();
         },
@@ -76,6 +81,12 @@ export class CatalogDetail implements OnInit, AfterViewInit, OnDestroy {
 
   onImagenError(): void {
     this.imagenRota = true;
+  }
+
+  private enlaceWhatsApp(producto: CatalogoProducto): string {
+    const numero = this.installationContact.present('whatsapp', '573172901206');
+    const digits = numero ? digitsForWhatsApp(numero) : null;
+    return digits ? enlaceWhatsAppProducto(producto, digits) : '';
   }
 
   get imagenDisponible(): boolean {
