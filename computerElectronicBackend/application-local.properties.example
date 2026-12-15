@@ -32,3 +32,8 @@ spring.mail.password=
 #   BOOTSTRAP_ADMIN_EMAIL_OWNED=yes
 
 # app.security.jwt.secret=
+
+# Logo PDF externo por instalación (opcional). Ruta absoluta; PNG/JPEG/SVG.
+# Si se define y el archivo falta o no es válido, la generación PDF falla en claro.
+# app.company.logo-file=C:/install/branding/logo-pdf.png
+# app.company.logo-file=/opt/ce/branding/logo-pdf.png

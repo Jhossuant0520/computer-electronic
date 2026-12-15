@@ -25,6 +25,12 @@ public class EmpresaDocumentoProperties {
     private String taxId = "";
     /** Ruta classpath relativa, ej. static/branding/LogoEmpresa1-pdf.png (asset PDF optimizado). */
     private String logoClasspath = "static/branding/LogoEmpresa1-pdf.png";
+    /**
+     * Ruta de archivo externo del logo PDF (absoluta Windows/Linux).
+     * Si está definida, tiene prioridad sobre {@link #logoClasspath}; si falta o no se puede
+     * leer, el arranque de generación PDF falla en claro (sin caer al logo del JAR).
+     */
+    private String logoFile;
     private String footerText = "Documento generado digitalmente por Computer & Electronic Center S.A.S.";
     /** Meta superior izquierda en documentos Stitch. */
     private String documentMetaLeft = "Sistema de Gestión de Custodia Técnica";
