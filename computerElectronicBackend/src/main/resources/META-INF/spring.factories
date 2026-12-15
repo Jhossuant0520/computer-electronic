@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.newproject.jhocadi.projectComputerElectronicBackend.config.DocumentoUtf8EnvironmentPostProcessor
