@@ -6,7 +6,7 @@ Después del build, las URLs efectivas, el branding y el contacto salen de `/con
 
 ## 1. Propósito
 
-Centralizar la URL base del backend SOLVIX en una única fuente de verdad (`environment`), para poder cambiar entre desarrollo local, pruebas externas y producción futura **sin modificar servicios, guards ni interceptores**.
+Centralizar la URL base del backend de Computer & Electronic en una única fuente de verdad (`environment`), para poder cambiar entre desarrollo local, pruebas externas y producción futura **sin modificar servicios, guards ni interceptores**.
 
 ## 2. Estructura de environments
 
