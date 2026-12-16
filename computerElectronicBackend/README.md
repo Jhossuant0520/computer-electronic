@@ -70,7 +70,7 @@ En default, prod y bootstrap:
 - `spring.jpa.hibernate.ddl-auto=none`
 - `spring.sql.init.mode=never`
 
-El esquema se gestiona fuera de la aplicación (scripts / migración manual).
+El esquema no cambia al arrancar. Las migraciones Flyway son un comando Maven aparte (`-Pdb-migrate`). Ver [docs/database/FLYWAY.md](docs/database/FLYWAY.md). Los scripts históricos `db/migration` (V1–V19) no se ejecutan.
 
 ## Compilar y probar
 

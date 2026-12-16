@@ -159,4 +159,58 @@
 		</plugins>
 	</build>
 
+	<!--
+		Migraciones solo con -Pdb-migrate. Flyway no es dependencia de runtime:
+		Spring Boot no lo ejecuta al arrancar. Credenciales únicamente por entorno
+		(CE_FLYWAY_URL, CE_FLYWAY_USER, CE_FLYWAY_PASSWORD). Sin URL por defecto.
+		Ver docs/database/FLYWAY.md.
+	-->
+	<profiles>
+		<profile>
+			<id>db-migrate</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.flywaydb</groupId>
+						<artifactId>flyway-maven-plugin</artifactId>
+						<version>${flyway.version}</version>
+						<configuration>
+							<url>${env.CE_FLYWAY_URL}</url>
+							<user>${env.CE_FLYWAY_USER}</user>
+							<password>${env.CE_FLYWAY_PASSWORD}</password>
+							<locations>
+								<location>classpath:db/flyway</location>
+							</locations>
+							<baselineOnMigrate>false</baselineOnMigrate>
+							<validateOnMigrate>true</validateOnMigrate>
+							<cleanDisabled>true</cleanDisabled>
+							<outOfOrder>false</outOfOrder>
+							<createSchemas>false</createSchemas>
+							<failOnMissingLocations>true</failOnMissingLocations>
+							<encoding>UTF-8</encoding>
+							<validateMigrationNaming>true</validateMigrationNaming>
+						</configuration>
+						<dependencies>
+							<dependency>
+								<groupId>org.flywaydb</groupId>
+								<artifactId>flyway-mysql</artifactId>
+								<version>${flyway.version}</version>
+							</dependency>
+							<!--
+								Solo el plugin. mysql-connector-j 9.x habla con MariaDB 10.4,
+								pero anuncia el servidor como MySQL 5.5 y Flyway no activa
+								el soporte MariaDB. El runtime de Spring sigue con mysql-connector-j.
+							-->
+							<dependency>
+								<groupId>org.mariadb.jdbc</groupId>
+								<artifactId>mariadb-java-client</artifactId>
+								<version>${mariadb.version}</version>
+							</dependency>
+						</dependencies>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+
 </project>
