@@ -63,7 +63,7 @@ public class BootstrapAdminService {
     @Transactional
     public BootstrapAdminResult createFirstAdmin(BootstrapAdminCredentials credentials) {
         // Propaga BootstrapDatasourceException → rollback (sin escrituras) + Runner
-        datasourceGuard.assertComputerElectronicOnly();
+        datasourceGuard.assertExpectedSchema();
 
         synchronized (lock) {
             return doCreateFirstAdmin(credentials);

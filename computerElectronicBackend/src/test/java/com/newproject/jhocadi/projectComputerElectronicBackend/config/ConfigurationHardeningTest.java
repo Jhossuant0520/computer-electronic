@@ -93,10 +93,13 @@ class ConfigurationHardeningTest {
     }
 
     @Test
-    @DisplayName("Guard: constantes de schema autorizadas")
+    @DisplayName("Guard: constantes de schema autorizadas y bloqueadas")
     void guardConstantes() {
-        assertThat(BootstrapDatasourceGuard.REQUIRED_SCHEMA).isEqualTo("computer_electronic");
+        assertThat(BootstrapDatasourceGuard.EXPECTED_SCHEMA_PROPERTY).isEqualTo("app.bootstrap.expected-schema");
+        assertThat(BootstrapDatasourceGuard.LEGACY_DEFAULT_SCHEMA).isEqualTo("computer_electronic");
         assertThat(BootstrapDatasourceGuard.FORBIDDEN_SCHEMA).isEqualTo("solarfishdb");
+        assertThat(BootstrapDatasourceGuard.SYSTEM_SCHEMAS)
+            .containsExactlyInAnyOrder("mysql", "information_schema", "performance_schema", "sys", "test");
     }
 
     @Test

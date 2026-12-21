@@ -10,6 +10,14 @@
 # spring.datasource.username=root
 # spring.datasource.password=
 #
+# Schema esperado de ESTA instalación (perfil bootstrap). Debe coincidir con la base de la URL.
+# Solo minúsculas ASCII, números y guion bajo (máximo 64); la base real debe cumplir lo mismo.
+# La comparación es exacta: no se convierten mayúsculas. Vacía = inválida.
+# Si se omite (transición), el bootstrap solo admite computer_electronic y registra un aviso.
+# solarfishdb y los schemas de sistema (mysql, information_schema, performance_schema, sys, test)
+# están siempre bloqueados.
+# app.bootstrap.expected-schema=computer_electronic
+#
 # Histórica (no usar en PC1 tras R5; conservar hasta validar):
 # spring.datasource.url=jdbc:mysql://localhost:3306/solarfishdb
 

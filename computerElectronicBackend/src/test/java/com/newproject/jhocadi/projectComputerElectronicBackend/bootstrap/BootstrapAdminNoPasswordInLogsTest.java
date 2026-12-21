@@ -44,7 +44,7 @@ class BootstrapAdminNoPasswordInLogsTest {
         listAppender = new ListAppender<>();
         listAppender.start();
         serviceLogger.addAppender(listAppender);
-        org.mockito.Mockito.doNothing().when(datasourceGuard).assertComputerElectronicOnly();
+        org.mockito.Mockito.doNothing().when(datasourceGuard).assertExpectedSchema();
     }
 
     @AfterEach

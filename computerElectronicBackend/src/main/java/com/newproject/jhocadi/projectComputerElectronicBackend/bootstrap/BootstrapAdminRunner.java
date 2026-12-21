@@ -58,7 +58,7 @@ public class BootstrapAdminRunner implements ApplicationRunner {
         BootstrapAdminResult result;
 
         try {
-            datasourceGuard.assertComputerElectronicOnly();
+            datasourceGuard.assertExpectedSchema();
 
             var resolved = credentialSource.resolve();
             if (resolved.isEmpty()) {

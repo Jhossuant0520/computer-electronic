@@ -45,7 +45,7 @@ class BootstrapAdminRunnerExceptionMappingTest {
         runner = new BootstrapAdminRunner(
             bootstrapAdminService, credentialSource, datasourceGuard, applicationContext);
         ReflectionTestUtils.setField(runner, "exitProcess", false);
-        org.mockito.Mockito.lenient().doNothing().when(datasourceGuard).assertComputerElectronicOnly();
+        org.mockito.Mockito.lenient().doNothing().when(datasourceGuard).assertExpectedSchema();
     }
 
     @Test
@@ -85,13 +85,15 @@ class BootstrapAdminRunnerExceptionMappingTest {
     @DisplayName("DataSourceGuard en Runner → FAILED sin invocar servicio")
     void guardEnRunnerSinServicio() {
         doThrow(new BootstrapDatasourceException("Bootstrap bloqueado: solarfishdb"))
-            .when(datasourceGuard).assertComputerElectronicOnly();
+            .when(datasourceGuard).assertExpectedSchema();
 
         runner.run(new DefaultApplicationArguments(new String[] {}));
 
         assertThat(runner.lastResult.status()).isEqualTo(BootstrapAdminResult.Status.FAILED);
+        assertThat(runner.lastResult.exitCode()).isEqualTo(1);
         assertThat(runner.lastResult.message()).contains("solarfishdb");
         verifyNoInteractions(bootstrapAdminService);
+        verifyNoInteractions(credentialSource);
     }
 
     @Test

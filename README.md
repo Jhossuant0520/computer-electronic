@@ -24,7 +24,7 @@ Computer&Electronic/
 ### Relación entre módulos
 
 1. **Frontend ↔ Backend:** el panel llama a la API (desarrollo típico: `http://localhost:4200` → backend local; CORS configurado en el backend).
-2. **Desktop → Backend:** el asistente construye un proceso hijo (`java -jar … --spring.profiles.active=bootstrap`), pasa credenciales de ADMIN solo por entorno temporal, y aplica una lista blanca de variables. El hijo aplica `BootstrapDatasourceGuard` (solo `computer_electronic`).
+2. **Desktop → Backend:** el asistente construye un proceso hijo (`java -jar … --spring.profiles.active=bootstrap`), pasa credenciales de ADMIN solo por entorno temporal, y aplica una lista blanca de variables. El hijo aplica `BootstrapDatasourceGuard` (schema real igual a `app.bootstrap.expected-schema` del archivo local; sin la propiedad, solo `computer_electronic`).
 3. **Desktop ↛ Frontend:** no hay dependencia de compilación ni runtime entre Desktop y Angular.
 
 ## Tecnologías y requisitos
@@ -71,10 +71,10 @@ Distribución portable y uso del botón **Inicializar sistema**: ver [`computerE
 
 ## Perfil bootstrap (precauciones)
 
-- Solo para crear el **primer ADMIN** en `computer_electronic`.
+- Solo para crear el **primer ADMIN** en la base de la instalación (`computer_electronic` en la instalación actual).
 - No usar en arranque normal, tests habituales ni producción web.
 - `ddl-auto=none`, `sql.init=never`, sin servidor HTTP (`web-application-type=none`).
-- El Guard rechaza `solarfishdb` y cualquier schema distinto de `computer_electronic`.
+- El Guard compara el schema real con `app.bootstrap.expected-schema` (en el `application-local.properties`). Ausente (transición): solo `computer_electronic`. Rechaza siempre `solarfishdb` y los schemas de sistema. Detalle: [`computerElectronicBackend/README.md`](computerElectronicBackend/README.md).
 - Credenciales: variables temporales `BOOTSTRAP_ADMIN_*` o consola; nunca versionar contraseñas ni pasarlas por argumentos CLI.
 - Códigos de salida del proceso: `0` CREATED, `2` SKIPPED, `1` FAILED.
 
