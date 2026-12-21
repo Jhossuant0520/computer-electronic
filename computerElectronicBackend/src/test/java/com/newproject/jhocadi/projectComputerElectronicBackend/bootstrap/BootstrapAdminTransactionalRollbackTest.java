@@ -84,7 +84,7 @@ class BootstrapAdminTransactionalRollbackTest {
         @Bean
         BootstrapDatasourceGuard datasourceGuard() {
             BootstrapDatasourceGuard guard = mock(BootstrapDatasourceGuard.class);
-            doNothing().when(guard).assertComputerElectronicOnly();
+            doNothing().when(guard).assertExpectedSchema();
             return guard;
         }
 
@@ -122,7 +122,7 @@ class BootstrapAdminTransactionalRollbackTest {
         admin.setNombreRol("ADMIN");
         admin.setDescripcionRol("Administrador");
         rolRepo.saveAndFlush(admin);
-        doNothing().when(datasourceGuard).assertComputerElectronicOnly();
+        doNothing().when(datasourceGuard).assertExpectedSchema();
     }
 
     private BootstrapAdminCredentials creds(String user, String email) {
@@ -204,7 +204,7 @@ class BootstrapAdminTransactionalRollbackTest {
     @DisplayName("Guard falla: ninguna escritura")
     void guardFallaSinEscrituras() {
         doThrow(new BootstrapDatasourceException("bloqueado solarfishdb"))
-            .when(datasourceGuard).assertComputerElectronicOnly();
+            .when(datasourceGuard).assertExpectedSchema();
 
         assertThatThrownBy(() -> service.createFirstAdmin(creds("ceo", "ceo@ce.local")))
             .isInstanceOf(BootstrapDatasourceException.class);

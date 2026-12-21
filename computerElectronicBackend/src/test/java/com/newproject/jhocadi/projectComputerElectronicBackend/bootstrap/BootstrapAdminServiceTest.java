@@ -57,7 +57,7 @@ class BootstrapAdminServiceTest {
         adminRol = new modelRolUsuario();
         adminRol.setIdRol(1);
         adminRol.setNombreRol("ADMIN");
-        org.mockito.Mockito.lenient().doNothing().when(datasourceGuard).assertComputerElectronicOnly();
+        org.mockito.Mockito.lenient().doNothing().when(datasourceGuard).assertExpectedSchema();
     }
 
     private BootstrapAdminCredentials creds(String user, String email, String pass) {
@@ -89,7 +89,7 @@ class BootstrapAdminServiceTest {
         assertThat(saved.isActivo()).isTrue();
         assertThat(saved.getPasswordUsuario()).startsWith("$2");
         assertThat(passwordEncoder.matches("SecretPass1!", saved.getPasswordUsuario())).isTrue();
-        verify(datasourceGuard).assertComputerElectronicOnly();
+        verify(datasourceGuard).assertExpectedSchema();
     }
 
     @Test
@@ -230,7 +230,7 @@ class BootstrapAdminServiceTest {
     @DisplayName("Guard bloquea solarfishdb: propaga excepción sin consultas de negocio")
     void guardBloqueaAntesDeNegocio() {
         doThrow(new BootstrapDatasourceException("bloqueado solarfishdb"))
-            .when(datasourceGuard).assertComputerElectronicOnly();
+            .when(datasourceGuard).assertExpectedSchema();
 
         assertThatThrownBy(() -> service.createFirstAdmin(creds("ceo", "ceo@ce.local", "SecretPass1!")))
             .isInstanceOf(BootstrapDatasourceException.class)

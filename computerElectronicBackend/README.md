@@ -91,7 +91,28 @@ Archivo: `src/main/resources/application-bootstrap.properties`.
 ### Qué hace
 
 1. Arranca la JVM **sin servidor web** (`spring.main.web-application-type=none`).
-2. `BootstrapDatasourceGuard` exige schema **`computer_electronic`** y **bloquea `solarfishdb`**.
+2. `BootstrapDatasourceGuard` compara el schema real de la conexión JDBC (`getCatalog()`, con fallback a `getSchema()`, contrastado con la URL) con la propiedad **`app.bootstrap.expected-schema`** y **bloquea siempre `solarfishdb`** y los schemas de sistema (`mysql`, `information_schema`, `performance_schema`, `sys`, `test`). Se ejecuta en el Runner (antes de resolver credenciales) y de nuevo en el Servicio (antes de crear el ADMIN).
+
+#### Schema esperado por instalación
+
+Se define en el `application-local.properties` de `CE_CONFIG_FILE` (el asistente Desktop solo transmite ese archivo, no variables de entorno):
+
+```properties
+spring.datasource.url=jdbc:mysql://localhost:3306/mi_base
+app.bootstrap.expected-schema=mi_base
+```
+
+| Situación | Resultado |
+|-----------|-----------|
+| Definida y coincide **exactamente** con el schema real | Continúa |
+| Definida y no coincide | `FAILED` (código 1) |
+| Vacía (`app.bootstrap.expected-schema=`) | `FAILED`: inválida |
+| Formato inválido (solo `[a-z][a-z0-9_]{0,63}`: minúsculas ASCII; sin mayúsculas ni Unicode) o igual a `solarfishdb` / schema de sistema | `FAILED` |
+| El schema **real** de la conexión no cumple ese mismo formato (por ejemplo `CE_ACME` o con Unicode) | `FAILED`: no se convierten mayúsculas, porque en Linux/MariaDB `CE_ACME` y `ce_acme` son bases distintas. `solarfishdb` y los schemas de sistema se bloquean con cualquier capitalización |
+| Ausente (**transición**) | Solo se admite `computer_electronic`, con advertencia `bootstrap_expected_schema_legacy_default`; cualquier otro schema: `FAILED` |
+| Catálogo de la conexión distinto del schema de la URL | `FAILED` |
+
+Para una instalación existente en `computer_electronic` basta con añadir `app.bootstrap.expected-schema=computer_electronic`. Los mensajes de error no incluyen la URL JDBC ni credenciales. En una versión posterior la propiedad será obligatoria.
 3. `BootstrapAdminRunner` / `BootstrapAdminService` crean el primer ADMIN (idempotente: si ya existe, resultado SKIPPED).
 4. Credenciales vía `BootstrapAdminCredentialSource` (entorno o consola).
 5. Con `app.bootstrap.exit-process=true`, el proceso termina con código de salida.
